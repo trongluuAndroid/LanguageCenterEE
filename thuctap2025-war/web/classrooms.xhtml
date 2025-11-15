@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces/html"
+      xmlns:f="jakarta.faces/core">
+<h:head>
+  <title>Quản lý lớp học</title>
+  <meta charset="utf-8"/>
+</h:head>
+<h:body>
+
+  <h1>Quản lý lớp học</h1>
+  <h:messages globalOnly="true"/>
+
+  <!-- Biến cờ để ẩn/hiện form -->
+  <h:form>
+    <h:panelGroup rendered="#{classRoomMBean.selected.classId == null}">
+      <h:commandButton value="Tạo lớp mới" action="#{classRoomMBean.toCreate}" />
+    </h:panelGroup>
+  </h:form>
+
+  <!-- ======== BẢNG DANH SÁCH ======== -->
+  <h:form rendered="#{classRoomMBean.selected.classId == null}">
+    <h:dataTable value="#{classRoomMBean.items}" var="c" border="1" rows="10">
+      <h:column><f:facet name="header">ID</f:facet>#{c.classId}</h:column>
+      <h:column><f:facet name="header">Tên lớp</f:facet>#{c.className}</h:column>
+      <h:column><f:facet name="header">Phòng</f:facet>#{c.roomNumber}</h:column>
+      <h:column><f:facet name="header">Khóa học</f:facet>
+        #{c.courseID != null ? c.courseID.courseName : '-'}
+      </h:column>
+      <h:column><f:facet name="header">Giáo viên</f:facet>
+        #{c.userID != null ? c.userID.fullName : '-'}
+      </h:column>
+      <h:column><f:facet name="header">Trạng thái</f:facet>#{c.status}</h:column>
+      <h:column><f:facet name="header">Lịch</f:facet>#{c.schedule}</h:column>
+      <h:column>
+        <f:facet name="header">Thao tác</f:facet>
+        <h:commandLink value="Sửa" action="#{classRoomMBean.toEdit(c.classId)}"/>
+        |
+        <h:commandLink value="Xóa" action="#{classRoomMBean.delete(c.classId)}"
+                       onclick="return confirm('Xóa lớp này?');"/>
+      </h:column>
+    </h:dataTable>
+  </h:form>
+
+  <!-- ======== FORM TẠO / SỬA ======== -->
+  <h:form rendered="#{classRoomMBean.selected.classId != null}">
+    <h2>#{classRoomMBean.selected.classId == null ? 'Tạo lớp mới' : 'Sửa lớp #' += classRoomMBean.selected.classId}</h2>
+
+    <h:panelGrid columns="2" columnClasses="label,value" cellpadding="5">
+
+      <h:outputLabel value="Tên lớp:" for="name"/>
+      <h:inputText id="name" value="#{classRoomMBean.selected.className}" required="true"/>
+
+      <h:outputLabel value="Phòng học:" for="room"/>
+      <h:inputText id="room" value="#{classRoomMBean.selected.roomNumber}"/>
+
+      <h:outputLabel value="Trạng thái:" for="status"/>
+      <h:inputText id="status" value="#{classRoomMBean.selected.status}"/>
+
+      <h:outputLabel value="Lịch:" for="schedule"/>
+      <h:inputText id="schedule" value="#{classRoomMBean.selected.schedule}" size="40"/>
+
+      <h:outputLabel value="Khóa học:" for="course"/>
+      <h:selectOneMenu id="course" value="#{classRoomMBean.selectedCourseId}">
+        <f:selectItem itemLabel="-- chọn khóa học --" noSelectionOption="true"/>
+        <f:selectItems value="#{classRoomMBean.allCourses}" var="crs"
+                       itemValue="#{crs.courseId}" itemLabel="#{crs.courseName}"/>
+      </h:selectOneMenu>
+
+      <h:outputLabel value="Giáo viên:" for="teacher"/>
+      <h:selectOneMenu id="teacher" value="#{classRoomMBean.selectedTeacherId}">
+        <f:selectItem itemLabel="-- chọn giáo viên --" noSelectionOption="true"/>
+        <f:selectItems value="#{classRoomMBean.allTeachers}" var="t"
+                       itemValue="#{t.userId}" itemLabel="#{t.fullName}"/>
+      </h:selectOneMenu>
+
+    </h:panelGrid>
+
+    <br/>
+    <h:commandButton value="Lưu" action="#{classRoomMBean.save}" />
+    <h:commandButton value="Hủy" action="#{classRoomMBean.toCreate}" immediate="true" />
+  </h:form>
+
+  <br/>
+  <h:link outcome="/index" value="Trang chủ" />
+
+</h:body>
+</html>
